@@ -163,7 +163,7 @@ jobs:
           # 强制用 small8 的版本安装 istore 相关包，避免被 immortalwrt 自带同名包顶掉
           ./scripts/feeds install -p small8 -f \
             taskd luci-lib-xterm luci-lib-taskd \
-            luci-app-store quickstart luci-app-quickstart luci-app-istorex || true
+            UnblockNeteaseMusic luci-app-unblockmusic luci-app-store quickstart luci-app-quickstart luci-app-istorex || true
 ####
       - name: Remove Conflicting Packages
         run: |
