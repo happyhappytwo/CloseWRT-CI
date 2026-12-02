@@ -118,3 +118,61 @@ UPDATE_VERSION() {
 #UPDATE_VERSION "软件包名" "测试版，true，可选，默认为否"
 ##UPDATE_VERSION "sing-box"
 #UPDATE_VERSION "tailscale"
+
+# 修复 small8 源中残缺的 UnblockNeteaseMusic(NodeJS) 包：
+# 原包安装阶段只拷了 core_ver，缺少 app.js 核心，导致 LuCI「解锁程序选择」没有 nodejs 选项。
+# 这里用官方 enhanced 分支的预编译核心（含 app.js / ca.crt / server.crt / server.key）重写其 Makefile。
+FIX_UNM_DIR="../feeds/small8/UnblockNeteaseMusic"
+if [ -d "$FIX_UNM_DIR" ]; then
+	rm -f "$FIX_UNM_DIR/Makefile.rej"
+	cat > "$FIX_UNM_DIR/Makefile" <<'UNM_EOF'
+include $(TOPDIR)/rules.mk
+
+PKG_NAME:=UnblockNeteaseMusic
+PKG_VERSION:=2026.11.25
+PKG_RELEASE:=1
+
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/UnblockNeteaseMusic/server/tar.gz/911aa6886a0105ad02aa028c612b308460372668?
+PKG_HASH:=f1ba6f119c90b031b1ca687de3d8bbb88b71cb47f0fb300bb2a43f332ecb4f77
+
+PKG_LICENSE:=MIT
+PKG_MAINTAINER:=happyhappytwo
+
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+
+include $(INCLUDE_DIR)/package.mk
+
+define Package/UnblockNeteaseMusic
+  SECTION:=multimedia
+  CATEGORY:=Multimedia
+  TITLE:=Revive Netease Cloud Music (NodeJS)
+  URL:=https://github.com/UnblockNeteaseMusic/server
+  DEPENDS:=+node
+  PKGARCH:=all
+endef
+
+define Package/UnblockNeteaseMusic/description
+  Revive Netease Cloud Music (NodeJS, enhanced branch precompiled core).
+endef
+
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+	tar -zxf $(DL_DIR)/$(PKG_SOURCE) -C $(PKG_BUILD_DIR) --strip-components=1
+endef
+
+define Build/Configure
+endef
+
+define Build/Compile
+endef
+
+define Package/UnblockNeteaseMusic/install
+	$(INSTALL_DIR) $(1)/usr/share/UnblockNeteaseMusic
+	$(CP) $(PKG_BUILD_DIR)/* $(1)/usr/share/UnblockNeteaseMusic/
+	grep -m1 '"version"' $(PKG_BUILD_DIR)/package.json | cut -d'"' -f4 > $(1)/usr/share/UnblockNeteaseMusic/core_ver
+endef
+
+$(eval $(call BuildPackage,UnblockNeteaseMusic))
+UNM_EOF
+fi
