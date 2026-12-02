@@ -165,10 +165,6 @@ jobs:
             taskd luci-lib-xterm luci-lib-taskd \
             UnblockNeteaseMusic luci-app-unblockmusic luci-app-store quickstart luci-app-quickstart luci-app-istorex || true
 ####
-      - name: Remove Conflicting Packages
-        run: |
-         rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
-
 
 #####         
       - name: Custom Packages
