@@ -22,6 +22,14 @@ sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
 #修改默认主机名
 sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
 
+#默认界面语言设为简体中文（luci.main.lang，避免 auto 模式下回退成英文）
+mkdir -p ./package/base-files/files/etc/uci-defaults
+cat > ./package/base-files/files/etc/uci-defaults/99-luci-zh-cn <<'EOF'
+#!/bin/sh
+uci set luci.main.lang='zh_cn'
+uci commit luci
+EOF
+
 #配置文件修改
 #echo "CONFIG_PACKAGE_luci=y" >> ./.config
 #echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
